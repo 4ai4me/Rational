@@ -306,3 +306,45 @@ export const ConceptBox: React.FC<{ children: React.ReactNode; testId?: string }
 export const Note: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-600 break-keep">📖 {children}</p>
 );
+
+/**
+ * 수 카드 여러 개 고르기 (정수와 유리수용 — "−5/2"처럼 분수·부호가 있는 글자 카드)
+ * 값은 글자 그대로 저장합니다.
+ */
+export const SignedCards: React.FC<{
+  items: readonly string[];
+  picked: string[] | undefined;
+  onToggle: (item: string) => void;
+  ariaLabel: string;
+  render: (item: string) => React.ReactNode;
+}> = ({ items, picked, onToggle, ariaLabel, render }) => {
+  const set = new Set(picked ?? []);
+  return (
+    <div role="group" aria-label={ariaLabel} className="flex flex-wrap gap-2">
+      {items.map((it) => {
+        const on = set.has(it);
+        return (
+          <button
+            key={it}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onToggle(it)}
+            className={`min-h-[52px] min-w-[56px] rounded-xl border-2 px-3 text-lg font-extrabold transition-all ${
+              on
+                ? 'border-violet-600 bg-violet-600 text-white shadow-sm'
+                : 'border-slate-300 bg-white text-slate-800 hover:border-violet-400'
+            }`}
+          >
+            {render(it)}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+export function toggleItem(list: string[] | undefined, item: string, order: readonly string[]): string[] {
+  const cur = list ?? [];
+  const next = cur.includes(item) ? cur.filter((x) => x !== item) : [...cur, item];
+  return order.filter((x) => next.includes(x));
+}

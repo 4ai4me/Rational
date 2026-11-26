@@ -20,13 +20,17 @@ export {
   type LessonCommonState,
 } from './lessonCommon';
 import { sanitizeHelpSource, type LessonCommonState } from './lessonCommon';
+import { cleanLesson1State, type Lesson1State } from '../lessons/lesson1Logic';
+import { cleanLesson2State, type Lesson2State } from '../lessons/lesson2Logic';
+import { cleanLesson3State, type Lesson3State } from '../lessons/lesson3Logic';
 
 /**
  * 차시별 답안. 자료 준비 중인 차시는 공통 칸만 있습니다.
  * 자료를 채운 차시는 src/lessons/lessonNLogic.ts 에 형식을 두고 여기서 이어 씁니다. (예: 1차시 → lesson1Logic.ts)
- * 지금은 모든 차시가 자료 준비 중이므로 공통 칸(성찰·도움 받은 정도)만 있습니다.
+ * 자료 준비 중인 차시는 공통 칸(성찰·도움 받은 정도)만 있습니다.
  */
 export type LessonState = LessonCommonState;
+export type { Lesson1State, Lesson2State, Lesson3State };
 
 export interface TeacherEvaluation {
   /** 차시별 점수 (0~3, 미평가 null) — EVAL_CRITERIA 순서 */
@@ -43,9 +47,9 @@ export interface StudentRecord {
   code: string;
   createdAt: string;
   updatedAt: string;
-  l1: LessonState;
-  l2: LessonState;
-  l3: LessonState;
+  l1: Lesson1State;
+  l2: Lesson2State;
+  l3: Lesson3State;
   l4: LessonState;
   l5: LessonState;
   l6: LessonState;
@@ -180,7 +184,9 @@ export function cleanStudentState(raw: unknown): StudentRecord {
     result[k] = cleanLessonState(obj[k]);
   }
   // 자료가 채워진 차시는 그 차시의 정리 방법을 씀 (모르는 칸은 버림)
-  // 예: result.l1 = cleanLesson1State(obj.l1);
+  result.l1 = cleanLesson1State(obj.l1);
+  result.l2 = cleanLesson2State(obj.l2);
+  result.l3 = cleanLesson3State(obj.l3);
   const ev = cleanEvaluation(obj.evaluation);
   if (ev) result.evaluation = ev;
   return result;
